@@ -7,17 +7,17 @@ import {
   type Auth,
   type User,
 } from "firebase/auth";
-import { staffByEmail, STAFF } from "@/lib/accounts";
+import { staffByEmail } from "@/lib/accounts";
 import type { Result, SessionUser } from "@/lib/types";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD0OaUGLPPr5JmunKMvuBdiJjyh5rT2F7c",
-  authDomain: "manutio.firebaseapp.com",
-  projectId: "manutio",
-  storageBucket: "manutio.firebasestorage.app",
-  messagingSenderId: "79928667667",
-  appId: "1:79928667667:web:6d1207e63b6ff4d04219e6",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
 function firebaseApp(): FirebaseApp {
@@ -101,8 +101,4 @@ export async function signIn(email: string, password: string): Promise<Result<Se
 export async function signOutSession() {
   const auth = clientAuth();
   if (auth) await signOut(auth);
-}
-
-export function staffAccounts() {
-  return STAFF.map(({ name, email, password, role }) => ({ name, email, password, role }));
 }

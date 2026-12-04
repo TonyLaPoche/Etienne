@@ -6,10 +6,6 @@ import { useAtelier } from "@/components/atelier-provider";
 import { BootScreen } from "@/components/boot-screen";
 import { Icon } from "@/components/icon";
 import { Button, Field, controlClass } from "@/components/ui";
-import { staffAccounts } from "@/lib/firebase";
-import { roleLabel } from "@/lib/accounts";
-
-const ACCOUNTS = staffAccounts();
 
 export function LoginView() {
   const { ready, user, login } = useAtelier();
@@ -60,7 +56,7 @@ export function LoginView() {
         <div className="mx-auto w-full max-w-md -mt-6 rounded-2xl bg-white p-4 shadow-sm lg:mt-0 lg:p-6">
           <h2 className="font-display text-2xl text-burgundy">Connexion</h2>
           <p className="mt-1 text-sm text-muted">
-            Compte Firebase, e-mail et mot de passe. Les fiches et les compétences sont enregistrées dans Firestore.
+            Connectez-vous avec votre adresse e-mail et votre mot de passe.
           </p>
           <form className="mt-5 space-y-4" onSubmit={onSubmit}>
             <Field label="Identifiant" htmlFor="email">
@@ -98,31 +94,6 @@ export function LoginView() {
               {pending ? "Connexion…" : "Se connecter"}
             </Button>
           </form>
-          <div className="mt-6 space-y-2 border-t border-line pt-4">
-            <p className="text-sm font-semibold">Comptes ADTP</p>
-            {ACCOUNTS.map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl bg-mist px-3 py-2 text-left"
-                onClick={() => {
-                  setEmail(account.email);
-                  setPassword(account.password);
-                  void signIn(account.email, account.password);
-                }}
-                disabled={pending}
-              >
-                <span>
-                  <span className="block font-semibold">{account.name}</span>
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-adtp">{roleLabel(account.role)}</span>
-                  <span className="block break-all text-sm text-muted">
-                    {account.email} · {account.password}
-                  </span>
-                </span>
-                <Icon name="arrow-back" className="size-5 rotate-180 text-adtp" />
-              </button>
-            ))}
-          </div>
           <p className="mt-4 text-xs leading-relaxed text-muted">
             POC pro bono réalisé par Antoine Terrade pour Étienne et ADTP.
           </p>

@@ -1,4 +1,4 @@
-const CACHE = "adtp-fiches-v1";
+const CACHE = "adtp-fiches-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
