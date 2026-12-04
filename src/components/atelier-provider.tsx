@@ -25,7 +25,7 @@ const AtelierContext = createContext<AtelierValue | null>(null);
 
 export function AtelierProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
-  const [dataReady, setDataReady] = useState(false);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [user, setUser] = useState<SessionUser | null>(null);
   const [characters, setCharacters] = useState<Character[]>([]);
@@ -38,7 +38,7 @@ export function AtelierProvider({ children }: { children: ReactNode }) {
       if (!session) {
         setCharacters([]);
         setSkills([]);
-        setDataReady(true);
+        setLoadedUserId(null);
         setSyncError(null);
       }
     });
@@ -48,17 +48,16 @@ export function AtelierProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!userId) return;
-    setDataReady(false);
     return backend.watchDatabase(
       (db) => {
         setCharacters(db.characters);
         setSkills(db.skills);
-        setDataReady(true);
+        setLoadedUserId(userId);
         setSyncError(null);
       },
       (message) => {
         setSyncError(message);
-        setDataReady(true);
+        setLoadedUserId(userId);
       },
     );
   }, [userId]);
@@ -72,13 +71,14 @@ export function AtelierProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await signOutSession();
     setUser(null);
+    setLoadedUserId(null);
     setCharacters([]);
     setSkills([]);
   }, []);
 
   const value = useMemo<AtelierValue>(
     () => ({
-      ready: authReady && (!user || dataReady),
+      ready: authReady && (!user || loadedUserId === user.id),
       syncError,
       user,
       characters,
@@ -92,7 +92,7 @@ export function AtelierProvider({ children }: { children: ReactNode }) {
       updateCharacter: backend.updateCharacter,
       deleteCharacter: backend.deleteCharacter,
     }),
-    [authReady, dataReady, syncError, user, characters, skills, login, logout],
+    [authReady, loadedUserId, syncError, user, characters, skills, login, logout],
   );
 
   return <AtelierContext.Provider value={value}>{children}</AtelierContext.Provider>;
